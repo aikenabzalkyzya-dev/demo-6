@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="kk">
+
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .board {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .box {
+            width: 60px;
+            height: 60px;
+            border: 2px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            background: rgb(183, 183, 183);
+            color: rgb(0, 0, 0);
+        }
+
+        .green {
+            background: green;
+        }
+
+        .gray {
+            background: gray;
+        }
+    </style>
+</head>
+
+<body>
+    <h1 style="font-family: sans-serif  ;">Word Masters</h1>
+    <hr style="border: 1px solid black;">
+    <div id="board" class="board"></div>
+    <script>
+
+        let secret = "";
+        let row = 0;
+        let col = 0;
+        let board = document.getElementById("board");
+        for (let r = 0; r < 6; r++) {
+            let rowDiv = document.createElement("div");
+            rowDiv.className = "row";
+            for (let c = 0; c < 5; c++) {
+                let box = document.createElement("div");
+                box.className = "box";
+                box.id = "r" + r + "c" + c;
+                rowDiv.appendChild(box);
+            }
+            board.appendChild(rowDiv);
+        }
+
+        async function lWord() {
+            let res = await fetch("https://words.dev-apis.com/word-of-the-day");
+            let data = await res.json();
+            secret = data.word.toUpperCase();
+            console.log(secret);
+        }
+        lWord();
+        document.addEventListener("keydown", function (e) {
+            if (row >= 6) return;
+            if (e.key.length == 1 && col < 5) {
+                let box = document.getElementById("r" + row + "c" + col);
+                box.textContent = e.key.toUpperCase();
+                col++;
+            }
+            if (e.key == "Backspace" && col > 0) {
+                col--;
+                let box = document.getElementById("r" + row + "c" + col);
+                box.textContent = "";
+            }
+            if (e.key == "Enter" && col == 5) {
+                checkRow();
+                row++;
+                col = 0;
+            }
+        });
+        function checkRow() {
+            for (let i = 0; i < 5; i++) {
+                let box = document.getElementById("r" + row + "c" + i);
+                let letter = box.textContent;
+                if (letter == secret[i]) {
+                    box.classList.add("green");
+                } else {
+                    box.classList.add("gray");
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
